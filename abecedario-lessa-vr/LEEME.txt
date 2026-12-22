@@ -1,0 +1,35 @@
+ABECEDARIO LESSA EN REALIDAD VIRTUAL · Meta Quest 3
+
+1. SUBIRLO
+   Sube TODO el contenido de esta carpeta (index.html debe quedar en la raíz) a un sitio con https.
+   Lo más rápido: entra a app.netlify.com/drop y arrastra la carpeta. También sirve GitHub Pages.
+   Abrir index.html con doble clic no funciona: necesita un sitio web.
+
+2. PREPARAR EL VISOR
+   Activa el seguimiento de manos en los ajustes del Quest. Usa buena luz pareja.
+
+3. ENTRAR
+   Abre la dirección en el navegador del Quest, toca "Entrar", acepta el permiso de manos y deja los mandos en la mesa.
+   Los botones quedan a la altura de la cintura: se empujan con el índice.
+
+4. GRABAR LAS LETRAS PARECIDAS (una vez, con una persona que sepa LESSA)
+   En la portada: "Para quien prepara el visor" > "Grabar señas". Son 11 letras, 5 tomas cada una:
+   M N S T R U V H CH K P. La Ñ usa la N y la RR usa la R.
+   Sin esto, esas letras se practican pero quedan "sin confirmar"; nunca se aprueban.
+   Las grabaciones se quedan en ese visor. Para que valgan para todos: "Descargar grabaciones" y reemplaza
+   datos/grabaciones.json en el sitio con ese archivo.
+
+5. PRUEBA SUGERIDA EN EL VISOR
+   [ ] El texto se lee sin esfuerzo, sentado y de pie.
+   [ ] Las dos manos se ven y siguen las tuyas; el botón responde al índice.
+   [ ] Haz la A bien y mal: verde y naranja en el dedo correcto.
+   [ ] Repite con la otra mano: la guía debe reflejarse sola.
+   [ ] J, LL, Z: el trazo avanza solo.
+   [ ] Dos o tres personas distintas completan el nivel 1 sin ayuda.
+   Anota qué letra falla y qué consejo sale: con eso se ajustan los márgenes en js/reconocer.js.
+
+6. VER SIN VISOR
+   Agrega ?simular a la dirección en una computadora. Unas manos de ejemplo hacen el recorrido.
+   Con ?simular&mano=izquierda usa la izquierda. No reemplaza la prueba en el visor.
+
+El progreso se guarda en el navegador del visor. Para otra persona: "Borrar el progreso" en la portada.

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Abecedario LESSA en realidad virtual</title>
+<meta name="description" content="Aprende el abecedario de la Lengua de Señas Salvadoreña con tus propias manos, en Meta Quest 3."><link rel="icon" href="img/L.webp">
+<style>
+@font-face{font-family:'Baloo 2';font-weight:600;src:url(fuentes/baloo-2-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Baloo 2';font-weight:700;src:url(fuentes/baloo-2-latin-700-normal.woff2) format('woff2')}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#a9cdeb;color:#14204d;font:600 18px/1.4 'Baloo 2',system-ui,sans-serif;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+main{position:relative;z-index:1;min-height:100%;display:grid;place-items:center;padding:24px 16px}
+.p{background:#fffdf8;border-radius:28px;padding:clamp(22px,4vw,38px);width:min(560px,100%);text-align:center;box-shadow:0 18px 50px #14204d40}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.02;margin:0 0 8px;text-wrap:balance}p{margin:0 0 18px;color:#4b5680}
+button{font:700 24px 'Baloo 2',sans-serif;border:0;border-radius:20px;background:#22398a;color:#fff;padding:20px 28px;width:100%;cursor:pointer}button:disabled{background:#8b93b5;cursor:default}button:focus-visible,summary:focus-visible,a:focus-visible{outline:4px solid #ee8fae;outline-offset:3px}
+details{margin-top:18px;text-align:left}summary{cursor:pointer;text-align:center;padding:10px;color:#22398a}details button,details label{font-size:18px;padding:13px;margin-top:10px;background:#dfe5fb;color:#22398a;display:block;text-align:center;border-radius:16px;cursor:pointer;font-weight:700}details p{font-size:16px;margin:12px 0 0}details input{position:absolute;opacity:0;width:1px}#m{min-height:1.4em;margin:12px 0 0;color:#b3174f}
+</style></head><body><canvas id="c"></canvas>
+<main><div class="p"><h1>Abecedario LESSA con tus manos</h1><p>Deja los mandos a un lado, mira tus manos y entra.</p><button id="ent" disabled>Cargando…</button><p id="m" role="status"></p>
+<details><summary>Para quien prepara el visor</summary>
+<p>Una persona que sabe LESSA graba 11 letras parecidas. Sin esas grabaciones, M, N, Ñ, S, T, R, RR, U, V, H, CH, K y P se practican, pero no se aprueban.</p>
+<button id="gra" disabled>Grabar señas</button><button id="baj">Descargar grabaciones</button><label for="sub">Cargar grabaciones</label><input type="file" id="sub" accept=".json,application/json"><button id="rei">Borrar el progreso</button>
+<p><a href="creditos.html">Fuentes y créditos</a></p></details></div></main>
+<script type="module">
+import { App } from './js/app.js'; import { reiniciar, propias, guardarPropias, grabaciones } from './js/guardar.js';
+const $ = i => document.getElementById(i), app = new App(), msg = t => $('m').textContent = t; window.app = app;
+try { await app.preparar($('c')); } catch (e) { console.error(e); msg('No se pudo cargar. Revisa la conexión y vuelve a abrir la página.'); throw e; }
+const q = new URLSearchParams(location.search), main = document.querySelector('main');
+app.alSalir = () => { main.hidden = false; main.style.display = ''; };
+const entra = async modo => { msg(''); try { await app.entrar(modo); main.style.display = 'none'; } catch (e) { console.error(e); msg(e.name === 'NotSupportedError' ? 'Activa el seguimiento de manos: Ajustes, Movimiento.' : 'No se pudo entrar. Toca el botón otra vez.'); } };
+if (q.has('simular')) { const { simular } = await import('./pruebas/simulador.js'); $('ent').textContent = 'Ver simulación'; $('ent').disabled = false; $('ent').onclick = () => { main.style.display = 'none'; app.son.iniciar(); simular(app, q); }; msg('Simulación con manos de ejemplo. No es una prueba en el visor.'); }
+else {
+  const si = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr').catch(() => false); $('ent').textContent = si ? 'Entrar' : 'Ábrela en tu Meta Quest 3'; $('ent').disabled = $('gra').disabled = !si;
+  if (!si) msg(!isSecureContext ? 'Esta página necesita una dirección https.' : 'Este navegador no tiene realidad virtual.'); $('ent').onclick = () => entra('aprender'); $('gra').onclick = () => entra('grabar');
+}
+$('baj').onclick = () => { const g = propias(); if (!Object.keys(g).length) return msg('Todavía no hay grabaciones en este visor.'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(g)], { type: 'application/json' })); a.download = 'grabaciones.json'; a.click(); msg('Descargado. Súbelo a la carpeta datos del sitio para que valga para todos.'); };
+$('sub').onchange = async e => { try { const g = JSON.parse(await e.target.files[0].text()); if (!Object.values(g).every(x => Array.isArray(x.v) && x.v.every(v => Array.isArray(v) && v.every(Number.isFinite)))) throw 0; guardarPropias({ ...propias(), ...g }); app.R.G = await grabaciones(); msg(`Listas: ${Object.keys(g).join(', ')}`); } catch { msg('Ese archivo no es de grabaciones.'); } };
+let seg = 0; $('rei').onclick = () => { if (!seg) { seg = 1; $('rei').textContent = 'Toca otra vez para borrar'; setTimeout(() => { seg = 0; $('rei').textContent = 'Borrar el progreso'; }, 4000); } else { reiniciar(); msg('Progreso borrado.'); } };
+</script></body></html>

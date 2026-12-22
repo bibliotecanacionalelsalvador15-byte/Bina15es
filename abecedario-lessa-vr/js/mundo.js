@@ -1,0 +1,53 @@
+// Corredor salvadoreño: techo de teja, columnas, piso de barro, volcán, lago y un maquilishuat en flor.
+import * as T from '../lib/three.module.min.js';
+import { mergeGeometries } from '../lib/BufferGeometryUtils.js';
+let s = 11; const az = (a = 1, b = 0) => { s = s * 16807 % 2147483647; return b + (a - b) * s / 2147483647; };
+
+export function mundo() {
+  const o = new T.Group(), G = [], col = new T.Color();
+  const mete = (g, c, m, var_ = 0) => { g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); if (m) g.applyMatrix4(m); const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i += 3) { col.set(c); if (var_) col.offsetHSL(0, 0, az(var_, -var_)); for (let k = 0; k < 3; k++) col.toArray(a, (i + k) * 3); } g.setAttribute('color', new T.BufferAttribute(a, 3)); G.push(g); return g; };
+  const en = (x, y, z, ry = 0, rx = 0, rz = 0, e = [1, 1, 1]) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), new T.Vector3(...e));
+  const R = 3.3, N = 10;
+  // columnas, base añil, viga, baranda (abierta al frente) y techo
+  for (let i = 0; i < N; i++) {
+    const a = (i + .5) / N * Math.PI * 2, x = Math.sin(a) * R, z = Math.cos(a) * R;
+    mete(new T.CylinderGeometry(.115, .125, 2.9, 14), '#f6ecdc', en(x, 1.45, z)); mete(new T.CylinderGeometry(.15, .165, .5, 14), '#2f4aa6', en(x, .25, z)); mete(new T.CylinderGeometry(.18, .14, .14, 14), '#efe0c8', en(x, 2.85, z)); mete(new T.TorusGeometry(.152, .014, 6, 18), '#fffaf0', en(x, .5, z, 0, Math.PI / 2));
+    const b = (i + 1) / N * Math.PI * 2, bx = Math.sin(b) * R * .951, bz = Math.cos(b) * R * .951, L = 2 * R * Math.sin(Math.PI / N);
+    mete(new T.BoxGeometry(L + .1, .16, .16), '#6d4a37', en(bx, 2.98, bz, b));
+    if (bz > -2.2) { mete(new T.BoxGeometry(L - .3, .07, .16), '#7d5843', en(bx, .82, bz, b)); mete(new T.BoxGeometry(L - .3, .06, .1), '#7d5843', en(bx, .14, bz, b)); for (let k = -4; k <= 4; k++) { const u = k * L * .092; mete(new T.CylinderGeometry(.022, .022, .66, 7), '#8d6750', en(bx + Math.cos(b) * u, .48, bz - Math.sin(b) * u)); } }
+    if (bz < -1 || i % 3 === 0) { const px = Math.sin(a) * (R - .32), pz = Math.cos(a) * (R - .32); if (pz > -3 && Math.abs(px) > 1.2) { mete(new T.CylinderGeometry(.13, .09, .22, 12), '#b9583a', en(px, .11, pz)); for (let k = 0; k < 9; k++) mete(new T.ConeGeometry(.035, .34, 5), '#4d8f4a', en(px + az(.08, -.08), .34, pz + az(.08, -.08), az(6), az(.6, -.6)), .06); for (let k = 0; k < 6; k++) mete(new T.IcosahedronGeometry(.035, 0), '#f08bad', en(px + az(.13, -.13), .44 + az(.1), pz + az(.13, -.13)), .05); } }
+    mete(new T.BoxGeometry(.08, .11, R + .9), '#7d5843', en(Math.sin(a) * (R + .9) / 2, 3.42, Math.cos(a) * (R + .9) / 2, a, .26));
+  }
+  const techo = new T.ConeGeometry(R + 1, 1.12, 40, 1, true); mete(techo, '#c9875f', en(0, 3.62, 0), .012); { const g = G[G.length - 1], p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i += 3) { for (const at of [p, n]) { const a = [at.getX(i + 1), at.getY(i + 1), at.getZ(i + 1)]; at.setXYZ(i + 1, at.getX(i + 2), at.getY(i + 2), at.getZ(i + 2)); at.setXYZ(i + 2, ...a); } } for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); }
+  for (let i = 0; i < 74; i++) { const a = i / 74 * Math.PI * 2; mete(new T.CylinderGeometry(.115, .125, .5, 7, 1, true, 0, Math.PI), i % 2 ? '#c4633f' : '#d87b55', en(Math.sin(a) * (R + .92), 3.12, Math.cos(a) * (R + .92), a + Math.PI / 2, 0, -1.3), .03); }
+  for (const [x, z] of [[-1.7, -1.9], [1.7, -1.9], [-2.3, .9], [2.3, .9]]) { mete(new T.CylinderGeometry(.006, .006, .7, 5), '#4a342a', en(x, 2.85, z)); mete(new T.CylinderGeometry(.075, .055, .19, 6), '#ffe2a6', en(x, 2.42, z)); mete(new T.ConeGeometry(.1, .08, 6), '#2f4aa6', en(x, 2.55, z)); }
+  // terreno, cerros, volcán
+  mete(new T.RingGeometry(3.7, 60, 48, 6), '#7aa865', en(0, -.3, 0, 0, -Math.PI / 2), .012);
+  const sierra = (d, h, c, sem) => { const g = new T.CylinderGeometry(d, d, h, 90, 1, true), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { const a = Math.atan2(p.getX(i), p.getZ(i)); p.setY(i, h * (.12 + .2 * Math.sin(a * 5 + sem) + .13 * Math.sin(a * 11 + sem * 2) + .06 * Math.sin(a * 23))); } g.scale(-1, 1, 1); g.computeVertexNormals(); mete(g, c, en(0, h * .3 - 1, 0)); };
+  sierra(58, 13, '#93abd1', 1); sierra(52, 8, '#7f9f9a', 3.2);
+  const vol = new T.CylinderGeometry(2.4, 23, 17, 40, 8, true), vp = vol.attributes.position; for (let i = 0; i < vp.count; i++) { const y = (vp.getY(i) + 8.5) / 17, an = Math.atan2(vp.getZ(i), vp.getX(i)), k = 1 - .3 * Math.sin(y * Math.PI) + .05 * Math.sin(an * 7 + y * 9) + .035 * Math.sin(an * 15 - y * 5); vp.setX(i, vp.getX(i) * k); vp.setZ(i, vp.getZ(i) * k); } vol.computeVertexNormals(); mete(vol, '#6079ad', en(-17, 7.2, -46), .02);
+  // maquilishuat
+  const arbol = (x, z, e) => { const t = (p, r) => mete(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(q => new T.Vector3(...q))), 10, r, 8), '#6b4d3d', en(x, -.3, z, 0, 0, 0, [e, e, e]), .02); t([[0, 0, 0], [.08, .8, 0], [-.05, 1.7, .05], [.05, 2.5, 0]], .16); t([[0, 1.6, 0], [.5, 2.2, .1], [1.05, 2.7, .1]], .08); t([[0, 1.8, 0], [-.5, 2.4, -.1], [-1, 2.8, 0]], .075); t([[0, 1.9, 0], [.1, 2.5, .5], [0, 2.9, .95]], .07);
+    for (let k = 0; k < 26; k++) { const a = az(6.28), r = az(1.35, .1), y = 2.75 + az(1.15) - r * .28; mete(new T.IcosahedronGeometry(az(.62, .4), 1), ['#ee8fae', '#f3a3bd', '#e87da0', '#f8bccd'][k % 4], en(x + Math.cos(a) * r * e, -.3 + y * e, z + Math.sin(a) * r * e, az(3), az(3), 0, [e, e * .8, e]), .025); }
+    for (let k = 0; k < 60; k++) { const a = az(6.28), r = az(2.6); mete(new T.CircleGeometry(.05, 5), k % 2 ? '#f3a3bd' : '#ee8fae', en(x + Math.cos(a) * r, -.27, z + Math.sin(a) * r, 0, -Math.PI / 2)); } };
+  arbol(3.6, -6.2, 1.25); arbol(-9, 2, 1.1); arbol(6.5, 8, 1.2);
+  for (let k = 0; k < 46; k++) { const a = az(6.28), d = az(34, 9), x = Math.sin(a) * d, z = Math.cos(a) * d; if (z < -7 && Math.abs(x) < 24) continue; mete(new T.IcosahedronGeometry(az(1.5, .7), 1), ['#5f9455', '#6fa35f', '#558a52'][k % 3], en(x, .3, z, az(3), 0, 0, [1.2, .85, 1.2]), .03); }
+  for (let k = 0; k < 9; k++) { const a = az(6.28), d = az(48, 38); for (let j = 0; j < 4; j++) mete(new T.IcosahedronGeometry(az(3, 1.8), 1), '#fff4ec', en(Math.sin(a + j * .05) * d, 19 + az(5) , Math.cos(a + j * .05) * d, 0, 0, 0, [1.5, .5, 1.1])); }
+  o.add(new T.Mesh(mergeGeometries(G), new T.MeshLambertMaterial({ vertexColors: true })));
+  // lago
+  const lago = new T.Mesh(new T.CircleGeometry(23, 48), new T.MeshBasicMaterial({ color: '#7dbbd4' })); lago.rotation.x = -Math.PI / 2; lago.scale.set(1.15, .72, 1); lago.position.set(0, -.27, -25.5); o.add(lago);
+  const bril = new T.InstancedMesh(new T.PlaneGeometry(1, .05), new T.MeshBasicMaterial({ color: '#e6f6fa', transparent: true, opacity: .7 }), 60), D = new T.Object3D(); const bd = Array.from({ length: 60 }, () => [az(20, -20), az(-12, -38), az(1.5, .4), az(6)]); o.add(bril);
+  // piso de barro con centro añil
+  const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); g.fillStyle = '#c67a5b'; g.fillRect(0, 0, 1024, 1024); for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { g.fillStyle = `hsl(${17 + az(5)} ${46 + az(8)}% ${53 + az(7)}%)`; g.fillRect(i * 64 + 2, j * 64 + 2, 60, 60); }
+  g.translate(512, 512); const aro = (r, c) => { g.fillStyle = c; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); }; aro(196, '#f3ead6'); aro(186, '#24408e'); aro(150, '#f3ead6'); aro(142, '#3a59b5'); for (let i = 0; i < 24; i++) { g.save(); g.rotate(i / 24 * Math.PI * 2); g.fillStyle = '#f3ead6'; g.beginPath(); g.moveTo(-14, -156); g.lineTo(0, -181); g.lineTo(14, -156); g.fill(); g.restore(); } for (let i = 0; i < 5; i++) { g.save(); g.rotate(i / 5 * Math.PI * 2); g.fillStyle = '#ee8fae'; g.beginPath(); g.ellipse(0, -58, 30, 50, 0, 0, 7); g.fill(); g.restore(); } aro(20, '#ffe2a6');
+  const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8; const piso = new T.Mesh(new T.CircleGeometry(3.75, 48), new T.MeshLambertMaterial({ map: tx })); piso.rotation.x = -Math.PI / 2; o.add(piso); const borde = new T.Mesh(new T.CylinderGeometry(3.75, 3.85, .3, 48, 1, true), new T.MeshLambertMaterial({ color: '#a8583e' })); borde.position.y = -.151; o.add(borde);
+  // cielo
+  const cg = new T.SphereGeometry(90, 32, 20), cp = cg.attributes.position, cc = new Float32Array(cp.count * 3), A = new T.Color('#fbe3cf'), B = new T.Color('#a9cdeb'), Z = new T.Color('#6fa6dc'); for (let i = 0; i < cp.count; i++) { const h = Math.max(0, cp.getY(i) / 90); col.copy(A).lerp(B, Math.min(1, h * 3)); if (h > .33) col.lerp(Z, (h - .33) / .67); col.toArray(cc, i * 3); } cg.setAttribute('color', new T.BufferAttribute(cc, 3)); o.add(new T.Mesh(cg, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, fog: false })));
+  const sol = new T.Mesh(new T.CircleGeometry(4.2, 32), new T.MeshBasicMaterial({ color: '#fff3d8', fog: false })); sol.position.set(20, 20, -78); sol.lookAt(0, 1, 0); o.add(sol);
+  // pétalos
+  const NP = 90, pet = new T.InstancedMesh(new T.CircleGeometry(.022, 5), new T.MeshBasicMaterial({ color: '#f6abc3', side: T.DoubleSide }), NP), pd = Array.from({ length: NP }, () => ({ x: az(6.5, 1.6), y: az(4.2), z: az(-3.6, -9), v: az(.28, .14), f: az(6) })); pet.frustumCulled = false; o.add(pet); let fiesta = 0;
+  o.add(new T.HemisphereLight('#fff2e2', '#a9785c', 2.1)); const luz = new T.DirectionalLight('#fff3dd', 2.0); luz.position.set(3, 6, 4); o.add(luz);
+  return { o, celebrar() { fiesta = 7; pd.forEach((p, i) => { p.x = az(2.4, -2.4); p.y = 3 + az(2.4); p.z = az(1, -2.6); }); }, paso(t, dt) {
+    fiesta = Math.max(0, fiesta - dt); pd.forEach((p, i) => { p.y -= p.v * dt * (fiesta ? 2.4 : 1); if (p.y < (fiesta ? .02 : -.25)) { if (fiesta > 1.5) { p.x = az(2.4, -2.4); p.y = 4.4; p.z = az(1, -2.6); } else { p.x = az(6.5, 1.6); p.y = 4; p.z = az(-3.6, -9); } } D.position.set(p.x + Math.sin(t * .8 + p.f) * .18, p.y, p.z + Math.cos(t * .6 + p.f) * .12); D.rotation.set(t * 1.3 + p.f, t + p.f, 0); D.scale.setScalar(1); D.updateMatrix(); pet.setMatrixAt(i, D.matrix); }); pet.instanceMatrix.needsUpdate = true;
+    bd.forEach((b, i) => { D.position.set(b[0], -.25, b[1]); D.rotation.set(-Math.PI / 2, 0, 0); D.scale.set(b[2] * (.6 + .4 * Math.sin(t * .9 + b[3])), 1, 1); D.updateMatrix(); bril.setMatrixAt(i, D.matrix); }); bril.instanceMatrix.needsUpdate = true; } };
+}
